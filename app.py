@@ -110,9 +110,15 @@ def resolve(ticket_id):
 
 @app.route("/api/triage", methods=["POST"])
 def api_triage():
-    data = request.get_json(silent=True) or {}
-    subject = (data.get("subject") or "").strip()
-    body = (data.get("body") or "").strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "subject and body are required"}), 400
+    subject = data.get("subject")
+    body = data.get("body")
+    if not isinstance(subject, str) or not isinstance(body, str):
+        return jsonify({"error": "subject and body are required"}), 400
+    subject = subject.strip()
+    body = body.strip()
     if not subject or not body:
         return jsonify({"error": "subject and body are required"}), 400
     return jsonify(triage_ticket(subject, body))

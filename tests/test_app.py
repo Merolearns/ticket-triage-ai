@@ -69,6 +69,22 @@ def test_api_requires_subject_and_body():
     assert response.status_code == 400
 
 
+def test_api_rejects_non_object_json():
+    # A JSON array is valid JSON but not an object: 400, not a 500 from
+    # calling .get on a list.
+    response = _client().post("/api/triage", json=["not", "an", "object"])
+    assert response.status_code == 400
+    assert "error" in response.get_json()
+
+
+def test_api_rejects_non_string_fields():
+    # Numbers/lists in the fields used to 500 inside .strip().
+    response = _client().post("/api/triage",
+                              json={"subject": 123, "body": ["x"]})
+    assert response.status_code == 400
+    assert "error" in response.get_json()
+
+
 def test_empty_submit_shows_error():
     client = _client()
     before = len(app_module.QUEUE)

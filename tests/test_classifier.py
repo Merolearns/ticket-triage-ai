@@ -93,6 +93,26 @@ def test_negated_category_keyword_does_not_score():
     assert "refund" not in result["matched_keywords"]
 
 
+def test_negated_category_keyword_with_dont():
+    # "don't refund" rules the refund out just like "no refund" does:
+    # without it the refund scores 3, ties the login, and Billing wins
+    # by dict order even though the writer only asked about logging in.
+    result = classify("Question",
+                      "Don't refund me, just a question about my login.")
+    assert result["category"] == "Account"
+    assert result["category_scores"]["Billing"] == 0
+    assert "refund" not in result["matched_keywords"]
+
+
+def test_didnt_crash_does_not_count_as_crash():
+    # "it didn't crash" is a report that no crash happened, not a crash.
+    result = classify("It froze",
+                      "It didn't crash, it freezes every time I save.")
+    assert result["category"] == "Technical"
+    assert "crash" not in result["matched_keywords"]
+    assert "freezes" in result["matched_keywords"]
+
+
 def test_unnegated_category_keyword_still_scores():
     result = classify("Refund please", "I need a refund for this charge.")
     assert result["category"] == "Billing"

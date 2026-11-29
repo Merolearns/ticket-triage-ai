@@ -76,6 +76,15 @@ def test_negated_urgency_variants_stay_low():
         assert "urgent" not in result["urgency_signals"]
 
 
+def test_negated_urgency_with_article_stays_low():
+    # "not an urgent matter" rules the urgency out just like
+    # "not urgent" does — the article between negator and keyword
+    # doesn't make it urgent.
+    result = classify("Question", "Not an urgent matter, take your time.")
+    assert result["urgency"] == "Low"
+    assert result["urgency_signals"] == []
+
+
 def test_urgency_still_counts_past_a_negation():
     result = classify("Still broken",
                       "Not urgent for me, but it is urgent for my whole team.")
@@ -99,6 +108,17 @@ def test_negated_category_keyword_with_dont():
     # by dict order even though the writer only asked about logging in.
     result = classify("Question",
                       "Don't refund me, just a question about my login.")
+    assert result["category"] == "Account"
+    assert result["category_scores"]["Billing"] == 0
+    assert "refund" not in result["matched_keywords"]
+
+
+def test_negated_category_keyword_with_article():
+    # "not a refund" rules the refund out just like "no refund" does:
+    # without it the refund scores 3, ties the login, and Billing wins
+    # by dict order even though the writer only asked about logging in.
+    result = classify("Question",
+                      "Not a refund, just a question about my login.")
     assert result["category"] == "Account"
     assert result["category_scores"]["Billing"] == 0
     assert "refund" not in result["matched_keywords"]

@@ -66,11 +66,14 @@ def _negated_count(text, phrase):
 
     Keeps "this is not urgent" at low urgency instead of matching "urgent".
     Negators are not/no/never/isn't/don't/doesn't/didn't, with "not really"
-    allowed too ("not really urgent" is still not urgent).
+    allowed too ("not really urgent" is still not urgent). An article may
+    sit between the negator and the phrase ("not a refund", "isn't a
+    crash") — the keyword is still ruled out.
     """
     return len(re.findall(
         r"\b(?:not\s+(?:really\s+)?|no\s+|never\s+|isn'?t\s+|don'?t\s+|"
         r"doesn'?t\s+|didn'?t\s+)"
+        r"(?:a\s+|an\s+|the\s+)?"
         + re.escape(phrase) + r"\b", text))
 
 

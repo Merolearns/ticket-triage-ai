@@ -62,17 +62,24 @@ def _count(text, phrase):
 
 
 def _negated_count(text, phrase):
-    """Occurrences of phrase directly preceded by a negator.
+    """Occurrences of phrase preceded by a negator.
 
     Keeps "this is not urgent" at low urgency instead of matching "urgent".
-    Negators are not/no/never/isn't/don't/doesn't/didn't, with "not really"
-    allowed too ("not really urgent" is still not urgent). An article may
-    sit between the negator and the phrase ("not a refund", "isn't a
-    crash") — the keyword is still ruled out.
+    Negators are not/no/never/isn't/don't/doesn't/didn't and the "non-"
+    prefix ("non-urgent"). Up to two words may sit between the negator and
+    the phrase ("not very urgent", "isn't really urgent", "no longer
+    urgent", "don't want a refund", "not asking for a refund"), and an
+    article may follow them ("not a refund", "isn't a crash") — the
+    keyword is still ruled out. The two-word window is deliberate: it
+    covers those phrasings without reaching across a clause ("not sure
+    this is urgent" stays urgent), and \\w+\\s+ stops at punctuation.
+    "not only/just urgent" means urgent, so only/just never count as
+    intervening words.
     """
     return len(re.findall(
-        r"\b(?:not\s+(?:really\s+)?|no\s+|never\s+|isn'?t\s+|don'?t\s+|"
-        r"doesn'?t\s+|didn'?t\s+)"
+        r"\b(?:not\s+|no\s+|never\s+|isn'?t\s+|don'?t\s+|doesn'?t\s+|"
+        r"didn'?t\s+|non[-\s])"
+        r"(?:(?!only\b|just\b)\w+\s+){0,2}?"
         r"(?:a\s+|an\s+|the\s+)?"
         + re.escape(phrase) + r"\b", text))
 

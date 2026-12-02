@@ -85,6 +85,48 @@ def test_negated_urgency_with_article_stays_low():
     assert result["urgency_signals"] == []
 
 
+def test_negated_urgency_with_words_between_stays_low():
+    # The negator doesn't have to touch the keyword: "non-urgent",
+    # "not very urgent", "isn't really urgent" and "no longer urgent"
+    # all rule urgency out, but each used to triage as Medium with
+    # "urgent" listed as a signal (the hyphen in "non-urgent" is a word
+    # boundary, so the bare keyword matched).
+    for body in (
+        "This is non-urgent, check my invoice when you can.",
+        "This is not very urgent, check my invoice when you can.",
+        "This isn't really urgent, check my invoice when you can.",
+        "This is no longer urgent, my invoice question can wait.",
+    ):
+        result = classify("Invoice question", body)
+        assert result["urgency"] == "Low"
+        assert "urgent" not in result["urgency_signals"]
+
+
+def test_not_only_urgent_still_counts():
+    # "not only urgent" means urgent — the wider negation window must
+    # not swallow the idiom.
+    result = classify("Invoice question",
+                      "This is not only urgent, it is blocking my work.")
+    assert "urgent" in result["urgency_signals"]
+    assert result["urgency"] == "High"
+
+
+def test_negated_category_keyword_with_words_between():
+    # "don't want a refund" / "not asking for a refund" rule the refund
+    # out just like "no refund" does. Without it the refund scores 3,
+    # ties the login, and Billing wins by dict order — the ticket got a
+    # billing draft asking for card digits when it only asked about
+    # logging in.
+    for body in (
+        "I don't want a refund, just a question about my login.",
+        "I'm not asking for a refund, just a question about my login.",
+    ):
+        result = classify("Question", body)
+        assert result["category"] == "Account"
+        assert result["category_scores"]["Billing"] == 0
+        assert "refund" not in result["matched_keywords"]
+
+
 def test_urgency_still_counts_past_a_negation():
     result = classify("Still broken",
                       "Not urgent for me, but it is urgent for my whole team.")

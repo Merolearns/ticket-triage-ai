@@ -74,11 +74,14 @@ def _negated_count(text, phrase):
     covers those phrasings without reaching across a clause ("not sure
     this is urgent" stays urgent), and \\w+\\s+ stops at punctuation.
     "not only/just urgent" means urgent, so only/just never count as
-    intervening words.
+    intervening words. "in any way" after a negator only intensifies the
+    negation ("not in any way urgent", "not in any way a refund"), so it
+    is allowed past the two-word window as a fixed phrase.
     """
     return len(re.findall(
         r"\b(?:not\s+|no\s+|never\s+|isn'?t\s+|don'?t\s+|doesn'?t\s+|"
         r"didn'?t\s+|non[-\s])"
+        r"(?:in any way\s+)?"
         r"(?:(?!only\b|just\b)\w+\s+){0,2}?"
         r"(?:a\s+|an\s+|the\s+)?"
         + re.escape(phrase) + r"\b", text))
@@ -86,7 +89,10 @@ def _negated_count(text, phrase):
 
 def classify(subject, body):
     """Return a dict with category, urgency, confidence, signals, and flags."""
-    text = (subject + " " + body).lower()
+    # Tickets pasted from email clients carry curly apostrophes
+    # ("isn’t urgent", "can’t work"); fold them to straight ones so the
+    # negation and signal patterns, written with ', still match.
+    text = (subject + " " + body).lower().replace("’", "'").replace("‘", "'")
 
     scores = {}
     matched = {}

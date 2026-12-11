@@ -206,3 +206,29 @@ def test_sample_tickets_cover_each_category():
     assert {"Billing", "Technical", "Account", "Feature request"} <= categories
     urgencies = {t["urgency"] for t in QUEUE}
     assert "Critical" in urgencies
+
+
+def test_not_in_any_way_negation_counts():
+    # "in any way" is three words, past the two-word window between
+    # negator and keyword, so both of these used to score as if the
+    # negation weren't there: the invoice triaged Medium, and the
+    # ruled-out refund tied login 3-3 with Billing winning by dict order.
+    result = classify("Invoice question",
+                      "This is not in any way urgent, check my invoice "
+                      "when you can.")
+    assert result["urgency"] == "Low"
+    assert "urgent" not in result["urgency_signals"]
+    result = classify("Question",
+                      "This is not in any way a refund, just a login "
+                      "question.")
+    assert result["category"] == "Account"
+    assert result["category_scores"]["Billing"] == 0
+
+
+def test_curly_apostrophe_negation_counts():
+    # Tickets pasted from email clients carry curly apostrophes; the
+    # negation patterns are written with straight ones.
+    result = classify("Invoice question",
+                      "This isn’t urgent at all, check my invoice.")
+    assert result["urgency"] == "Low"
+    assert "urgent" not in result["urgency_signals"]

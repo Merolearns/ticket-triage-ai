@@ -232,3 +232,19 @@ def test_curly_apostrophe_negation_counts():
                       "This isn’t urgent at all, check my invoice.")
     assert result["urgency"] == "Low"
     assert "urgent" not in result["urgency_signals"]
+
+
+def test_arent_wasnt_werent_negation_counts():
+    # aren't/wasn't/weren't were missing from the negator list, so a
+    # ruled-out keyword still scored: "aren't urgent" triaged Medium,
+    # and the ruled-out refund tied login 3-3 with Billing winning by
+    # dict order.
+    for body in ("These aren't urgent, check my invoice when you can.",
+                 "It wasn't urgent, check my invoice when you can."):
+        result = classify("Invoice question", body)
+        assert result["urgency"] == "Low"
+        assert "urgent" not in result["urgency_signals"]
+    result = classify("Question",
+                      "They weren't a refund, just a login question.")
+    assert result["category"] == "Account"
+    assert result["category_scores"]["Billing"] == 0

@@ -65,8 +65,8 @@ def _negated_count(text, phrase):
     """Occurrences of phrase preceded by a negator.
 
     Keeps "this is not urgent" at low urgency instead of matching "urgent".
-    Negators are not/no/never/isn't/don't/doesn't/didn't and the "non-"
-    prefix ("non-urgent"). Up to two words may sit between the negator and
+    Negators are not/no/never/isn't/aren't/wasn't/weren't/don't/doesn't/
+    didn't and the "non-" prefix ("non-urgent"). Up to two words may sit between the negator and
     the phrase ("not very urgent", "isn't really urgent", "no longer
     urgent", "don't want a refund", "not asking for a refund"), and an
     article may follow them ("not a refund", "isn't a crash") — the
@@ -79,7 +79,8 @@ def _negated_count(text, phrase):
     is allowed past the two-word window as a fixed phrase.
     """
     return len(re.findall(
-        r"\b(?:not\s+|no\s+|never\s+|isn'?t\s+|don'?t\s+|doesn'?t\s+|"
+        r"\b(?:not\s+|no\s+|never\s+|isn'?t\s+|aren'?t\s+|wasn'?t\s+|"
+        r"weren'?t\s+|don'?t\s+|doesn'?t\s+|"
         r"didn'?t\s+|non[-\s])"
         r"(?:in any way\s+)?"
         r"(?:(?!only\b|just\b)\w+\s+){0,2}?"

@@ -248,3 +248,18 @@ def test_arent_wasnt_werent_negation_counts():
                       "They weren't a refund, just a login question.")
     assert result["category"] == "Account"
     assert result["category_scores"]["Billing"] == 0
+
+
+def test_plural_keywords_score_like_singulars():
+    # Plurals used to score zero: the word-boundary match can't see
+    # "invoices" as "invoice", so ordinary plural tickets fell through
+    # to General inquiry and plural outages lost their Critical urgency.
+    result = classify("Invoices question", "Where are my invoices for this month?")
+    assert result["category"] == "Billing"
+    assert result["category_scores"]["Billing"] >= 3
+    result = classify("Outages today", "We are seeing outages across the service")
+    assert result["category"] == "Technical"
+    assert result["urgency"] == "Critical"
+    result = classify("Passwords help", "I forgot my passwords and need a reset")
+    assert result["category"] == "Account"
+    assert "passwords" in result["matched_keywords"]

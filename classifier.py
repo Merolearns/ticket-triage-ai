@@ -14,6 +14,10 @@ CATEGORIES = {
         "payment": 2, "subscription": 2, "price": 2, "card": 2,
         "double charged": 4, "overcharged": 4, "receipt": 2, "coupon": 1,
         "discount": 1, "renewal": 2, "cancel subscription": 3,
+        # Plurals are listed explicitly, like crashes/freezes below:
+        # the word-boundary match can't see "invoices" as "invoice".
+        "charges": 3, "refunds": 3, "invoices": 3, "payments": 2,
+        "subscriptions": 2, "receipts": 2,
     },
     "Technical": {
         "crash": 3, "crashes": 3, "error": 3, "bug": 3, "broken": 3,
@@ -21,11 +25,14 @@ CATEGORIES = {
         "timeout": 3, "freeze": 3, "freezes": 3, "glitch": 2,
         "upload": 1, "sync": 1, "connection": 1, "offline": 2,
         "outage": 3, "down": 2,
+        "errors": 3, "bugs": 3, "timeouts": 3, "glitches": 2,
+        "outages": 3,
     },
     "Account": {
         "login": 3, "log in": 3, "password": 3, "locked out": 4,
         "account": 2, "sign in": 3, "reset": 2, "two-factor": 3,
         "verification": 2, "access": 2, "username": 2, "email change": 2,
+        "logins": 3, "passwords": 3, "accounts": 2,
     },
     "Feature request": {
         "feature": 3, "add": 1, "suggest": 3, "suggestion": 3,
@@ -37,7 +44,8 @@ CATEGORIES = {
 # Weight 6 signals jump straight to critical; weight 2 signals push toward
 # high; weight 1 signals are ordinary complaints.
 URGENCY_SIGNALS = {
-    "outage": 6, "down for everyone": 6, "data loss": 6, "breach": 6,
+    "outage": 6, "outages": 6, "breaches": 6,
+    "down for everyone": 6, "data loss": 6, "breach": 6,
     "hacked": 6, "security": 6, "production down": 6, "all users": 6,
     # A bare "down" ("the app is down") on its own reads Medium and reaches
     # High with any corroborating signal; "down for everyone" still drives

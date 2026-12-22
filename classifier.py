@@ -23,6 +23,10 @@ CATEGORIES = {
         "crash": 3, "crashes": 3, "error": 3, "bug": 3, "broken": 3,
         "slow": 2, "loading": 2, "not working": 3, "fails": 2,
         "timeout": 3, "freeze": 3, "freezes": 3, "glitch": 2,
+        # Gerunds too, for the same reason as the plurals below: the
+        # word-boundary match can't see "crashing" as "crash", so
+        # "the app keeps crashing" scored as a general inquiry.
+        "crashing": 3, "freezing": 3,
         "upload": 1, "sync": 1, "connection": 1, "offline": 2,
         "outage": 3, "down": 2,
         "errors": 3, "bugs": 3, "timeouts": 3, "glitches": 2,

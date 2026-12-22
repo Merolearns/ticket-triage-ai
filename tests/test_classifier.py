@@ -250,6 +250,19 @@ def test_arent_wasnt_werent_negation_counts():
     assert result["category_scores"]["Billing"] == 0
 
 
+def test_gerund_keywords_score_like_singulars():
+    # Same gap as the plurals below, for -ing forms: "the app keeps
+    # crashing" matched no Technical keyword and landed in General
+    # inquiry, because the word-boundary match can't see "crash"
+    # inside "crashing".
+    result = classify("App crashing", "The app keeps crashing when I open settings")
+    assert result["category"] == "Technical"
+    assert "crashing" in result["matched_keywords"]
+    result = classify("Screen freezing", "The screen is freezing every few minutes")
+    assert result["category"] == "Technical"
+    assert "freezing" in result["matched_keywords"]
+
+
 def test_plural_keywords_score_like_singulars():
     # Plurals used to score zero: the word-boundary match can't see
     # "invoices" as "invoice", so ordinary plural tickets fell through
